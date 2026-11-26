@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk</title>
+    <link rel="stylesheet" href="./style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        const t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+    </script>
+</head>
+<body>
+    <div class="app-layout">
+        <button class="mobile-menu-btn" id="menuBtn" aria-label="Меню"><span></span><span></span><span></span></button>
+        <div class="overlay" id="menuOverlay"></div>
+
+        <nav class="sidebar" id="sidebar">
+            <header><h1>HelpDesk</h1><p>Service Desk</p></header>
+            <ul>
+                <li><a href="#tickets" class="active">Тикеты</a></li>
+                <li><a href="#employees">Сотрудники</a></li>
+            </ul>
+            <div class="theme-switcher">
+                <select id="themeSelect">
+                    <option value="light">Светлая</option>
+                    <option value="dark">Темная</option>
+                    <option value="contrast">Контраст</option>
+                </select>
+                <input type="color" id="colorPicker" value="#007bff" title="Акцентный цвет">
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h2>Панель управления</h2>
+            </header>
+
+            <section class="filters-panel">
+                <form id="filterForm">
+                    <div class="filter-group">
+                        <label for="search">Поиск:</label>
+                        <input type="text" id="search" placeholder="Тема...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="priorityFilter">Приоритет:</label>
+                        <select id="priorityFilter">
+                            <option value="all">Все</option>
+                            <option value="Высокий">Высокий</option>
+                            <option value="Средний">Средний</option>
+                            <option value="Низкий">Низкий</option>
+                        </select>
+                    </div>
+                    <button type="reset" class="btn-reset">Сбросить</button>
+                </form>
+            </section>
+
+            <section id="tickets" class="content-section">
+                <h3>Все заявки</h3>
+                <div id="ticket-list" class="ticket-grid"></div>
+            </section>
+
+            <section id="employees" class="content-section">
+                <h3>Сотрудники</h3>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <caption>Список сотрудников</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Сотрудник</th>
+                                <th scope="col">Роль</th>
+                                <th scope="col">Статус</th>
+                                <th scope="col">Дата найма</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+        <footer class="app-footer"><p>&copy; 2023 HelpDesk System</p></footer>
+    </div>
+
+    <div class="modal" id="ticketModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose" aria-label="Закрыть">&times;</button>
+            <header class="modal-header"><h3 id="modalTitle">Заголовок</h3></header>
+            <div class="modal-body" id="modalBody"></div>
+            <footer class="modal-footer">
+                <button class="btn-cancel" id="modalCancel">Закрыть</button>
+            </footer>
+        </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
