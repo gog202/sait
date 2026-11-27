@@ -2,6 +2,8 @@ export function initModal() {
     const modal = document.getElementById('ticketModal');
     const closeBtn = document.getElementById('modalClose');
     const cancelBtn = document.getElementById('modalCancel');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
 
     function close() {
         modal.classList.remove('active');
@@ -15,8 +17,11 @@ export function initModal() {
 
     return {
         open: (title, bodyText) => {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalBody').innerHTML = `<p>${bodyText}</p>`;
+            modalTitle.textContent = title;
+            while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
+            const p = document.createElement('p');
+            p.textContent = bodyText;
+            modalBody.appendChild(p);
             modal.classList.add('active');
             document.body.classList.add('modal-open');
             closeBtn.focus();
