@@ -85,10 +85,150 @@ overlay.addEventListener('click', toggleMenu);
 const themeSelect = document.getElementById('themeSelect');
 const colorPicker = document.getElementById('colorPicker');
 function hexToRgb(hex) { return `${parseInt(hex.slice(1,3),16)}, ${parseInt(hex.slice(3,5),16)}, ${parseInt(hex.slice(5,7),16)}`; }
+
 themeSelect.addEventListener('change', (e) => {
     document.documentElement.setAttribute('data-theme', e.target.value);
     localStorage.setItem('theme', e.target.value);
 });
+
 colorPicker.addEventListener('input', (e) => {
     document.documentElement.style.setProperty('--accent', e.target.value);
-    document.documentElement.style.set
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(e.target.value));
+    localStorage.setItem('accentColor', e.target.value);
+});
+
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme) themeSelect.value = savedTheme;
+
+const savedColor = localStorage.getItem('accentColor');
+if (savedColor) {
+    colorPicker.value = savedColor;
+    document.documentElement.style.setProperty('--accent', savedColor);
+    document.documentElement.style.setProperty('--accent-rgb', hexToRgb(savedColor));
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem('theme')) {
+        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+    }
+});
+
+const dropdown = document.getElementById('dropdown');
+const dropdownBtn = document.getElementById('dropdownBtn');
+const dropdownMenu = document.getElementById('dropdownMenu');
+
+dropdownBtn.addEventListener('click', () => {
+    const isShown = dropdownMenu.classList.toggle('show');
+    dropdownBtn.setAttribute('aria-expanded', isShown);
+});
+
+dropdownMenu.addEventListener('click', (e) => {
+    if (e.target.tagName === 'LI') {
+        dropdownBtn.textContent = `Статус: ${e.target.textContent}`;
+        dropdownMenu.classList.remove('show');
+        dropdownBtn.setAttribute('aria-expanded', 'false');
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (!dropdown.contains(e.target)) {
+        dropdownMenu.classList.remove('show');
+        dropdownBtn.setAttribute('aria-expanded', 'false');
+    }
+});
+
+const tabs = document.querySelectorAll('[role="tab"]');
+const panels = document.querySelectorAll('[role="tabpanel"]');
+
+tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+        tabs.forEach(t => { t.setAttribute('aria-selected', 'false'); t.tabIndex = -1; });
+        panels.forEach(p => p.hidden = true);
+        tab.setAttribute('aria-selected', 'true');
+        tab.tabIndex = 0;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = false;
+    });
+    tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+            const next = (index + 1) % tabs.length;
+            tabs[next].focus();
+            tabs[next].click();
+        } else if (e.key === 'ArrowLeft') {
+            const prev = (index - 1 + tabs.length) % tabs.length;
+            tabs[prev].focus();
+            tabs[prev].click();
+        }
+    });
+});
+
+const createModal = document.getElementById('createModal');
+const createClose = document.getElementById('createClose');
+const createForm = document.getElementById('createForm');
+const addTicketBtn = document.getElementById('addTicketBtn');
+
+function openCreateModal() {
+    createModal.classList.add('active');
+    document.body.classList.add('modal-open');
+    document.getElementById('newTitle').focus();
+}
+
+function closeCreateModal() {
+    createModal.classList.remove('active');
+    document.body.classList.remove('modal-open');
+    createForm.reset();
+    document.getElementById('titleError').textContent = '';
+    document.getElementById('descError').textContent = '';
+    document.getElementById('newTitle').classList.remove('invalid');
+    document.getElementById('newDesc').classList.remove('invalid');
+}
+
+addTicketBtn.addEventListener('click', openCreateModal);
+createClose.addEventListener('click', closeCreateModal);
+createModal.addEventListener('click', (e) => { if (e.target === createModal) closeCreateModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && createModal.classList.contains('active')) closeCreateModal(); });
+
+createForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = document.getElementById('newTitle');
+    const desc = document.getElementById('newDesc');
+    const titleError = document.getElementById('titleError');
+    const descError = document.getElementById('descError');
+    let isValid = true;
+
+    if (title.value.trim().length < 3) {
+        title.classList.add('invalid');
+        titleError.textContent = 'Введите минимум 3 символа';
+        isValid = false;
+    } else {
+        title.classList.remove('invalid');
+        titleError.textContent = '';
+    }
+
+    if (desc.value.trim().length < 5) {
+        desc.classList.add('invalid');
+        descError.textContent = 'Введите минимум 5 символов';
+        isValid = false;
+    } else {
+        desc.classList.remove('invalid');
+        descError.textContent = '';
+    }
+
+    if (isValid) {
+        const newTicket = {
+            id: `T-${tickets.length + 1}`,
+            title: title.value.trim(),
+            desc: desc.value.trim(),
+            priority: document.getElementById('newPriority').value,
+            status: 'Новая',
+            createdAt: new Date().toISOString(),
+            assignee: 'e1',
+            sla: '24 часа'
+        };
+        tickets.push(newTicket);
+        closeCreateModal();
+        renderTickets(tickets, ticketList);
+        showToast('Тикет успешно создан!');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', init);
